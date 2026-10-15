@@ -1,0 +1,19 @@
+{
+  "common": { "retry": "Reintentar" },
+  "errors": {
+    "validation": "Revisá los datos ingresados e intentá de nuevo.",
+    "unauthorized": "Tu sesión expiró o todavía no iniciaste sesión. Ingresá de nuevo.",
+    "forbidden": "No tenés permisos para ver esto.",
+    "not-found": "No encontramos lo que buscás.",
+    "conflict": "No se pudo completar la operación porque entra en conflicto con el estado actual.",
+    "unknown": "Ocurrió un error inesperado. Intentá nuevamente en unos minutos."
+  },
+  "form": {
+    "errors": {
+      "required": "Este campo es obligatorio.",
+      "minlength": "El valor ingresado es demasiado corto.",
+      "email": "Ingresá un correo electrónico válido.",
+      "invalid": "El valor ingresado no es válido."
+    }
+  }
+}

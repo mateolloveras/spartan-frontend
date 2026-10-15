@@ -1,5 +1,6 @@
-export const environment = {
-  production: false,
+import { Environment } from './environment.model';
+
+export const environment: Environment = {
   apiUrl: 'http://localhost:5000/api',
-  googleClientId: 'TU_GOOGLE_CLIENT_ID'
+  fakeModules: [],
 };

@@ -1,30 +1,4 @@
 import { Routes } from '@angular/router';
-import { authGuard } from './core/guards/auth.guard';
-import { roleGuard } from './core/guards/role.guard';
 
-export const routes: Routes = [
-  { path: '', redirectTo: '/auth/login', pathMatch: 'full' },
-  {
-    path: 'auth',
-    loadChildren: () => import('./features/auth/auth.routes').then(m => m.AUTH_ROUTES)
-  },
-  {
-    path: 'admin',
-    canActivate: [authGuard, roleGuard],
-    data: { roles: ['admin'] },
-    loadChildren: () => import('./features/admin/admin.routes').then(m => m.ADMIN_ROUTES)
-  },
-  {
-    path: 'employee',
-    canActivate: [authGuard, roleGuard],
-    data: { roles: ['employee'] },
-    loadChildren: () => import('./features/employee/employee.routes').then(m => m.EMPLOYEE_ROUTES)
-  },
-  {
-    path: 'client',
-    canActivate: [authGuard, roleGuard],
-    data: { roles: ['client'] },
-    loadChildren: () => import('./features/client/client.routes').then(m => m.CLIENT_ROUTES)
-  },
-  { path: '**', redirectTo: '/auth/login' }
-];
+// T-005 agrega el shell; T-007 agrega login y guards.
+export const routes: Routes = [];
