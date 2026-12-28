@@ -1,1 +1,4 @@
 @import 'tailwindcss' source('./');
+@import './styles/fonts.css';
+@import './styles/tokens.css';
+@import './styles/primitives.css';

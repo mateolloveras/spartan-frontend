@@ -1,0 +1,14 @@
+<div
+  role="progressbar"
+  aria-valuemin="0"
+  aria-valuemax="100"
+  [attr.aria-valuenow]="clamped()"
+  [attr.aria-label]="label()"
+  class="flex gap-1"
+>
+  @for (fill of fills(); track $index) {
+    <span class="blade block h-2 flex-1 overflow-hidden bg-surface-container-highest">
+      <span class="block h-full bg-primary-container" [style.width.%]="fill"></span>
+    </span>
+  }
+</div>

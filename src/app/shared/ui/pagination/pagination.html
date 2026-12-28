@@ -1,0 +1,53 @@
+@if (totalCount() > 0) {
+  <div
+    class="flex flex-col items-center justify-between gap-4 border-t border-outline-variant bg-surface-container px-6 py-6 md:flex-row"
+  >
+    @if (labels().summary; as summary) {
+      <p class="font-label text-xs text-on-surface-variant">{{ summary }}</p>
+    }
+    <nav class="md:ml-auto" [attr.aria-label]="labels().navigation">
+      <ul class="flex gap-2">
+        <li>
+          <button
+            type="button"
+            [class]="idleClass"
+            [attr.aria-label]="labels().previous"
+            [disabled]="current() === 1"
+            (click)="go(current() - 1)"
+          >
+            <sg-icon name="chevron_left" />
+          </button>
+        </li>
+        @for (item of items(); track item === 'ellipsis' ? 'ellipsis-' + $index : item) {
+          @if (item === 'ellipsis') {
+            <li aria-hidden="true" class="flex h-10 w-10 items-center justify-center">
+              <sg-icon name="more_horiz" />
+            </li>
+          } @else {
+            <li>
+              <button
+                type="button"
+                [class]="item === current() ? currentClass : idleClass"
+                [attr.aria-current]="item === current() ? 'page' : null"
+                (click)="go(item)"
+              >
+                {{ item }}
+              </button>
+            </li>
+          }
+        }
+        <li>
+          <button
+            type="button"
+            [class]="idleClass"
+            [attr.aria-label]="labels().next"
+            [disabled]="current() === totalPages()"
+            (click)="go(current() + 1)"
+          >
+            <sg-icon name="chevron_right" />
+          </button>
+        </li>
+      </ul>
+    </nav>
+  </div>
+}

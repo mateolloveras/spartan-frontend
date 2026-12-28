@@ -1,0 +1,10 @@
+<p class="font-label text-label-caps uppercase text-on-surface-variant">{{ label() }}</p>
+<p class="mt-2 font-label text-stat-lg text-on-surface">
+  {{ value() }}
+  @if (unit(); as text) {
+    <span class="ml-2 font-body text-body-md text-on-surface-variant">{{ text }}</span>
+  }
+</p>
+@if (hint(); as text) {
+  <p class="mt-2 font-body text-body-md text-on-surface-variant">{{ text }}</p>
+}

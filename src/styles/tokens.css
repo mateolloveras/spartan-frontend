@@ -1,0 +1,141 @@
+/* Fuente: spartan-design/design-system/DESIGN.md (YAML + prosa). Única fuente de colores, tipografía,
+   espaciado, radio y sombras: ningún otro archivo de src/ puede tener colores literales. Ver skill design-tokens. */
+
+@theme {
+  /* Paleta cerrada: se elimina la paleta por defecto de Tailwind */
+  --color-*: initial;
+
+  --color-surface: #131313;
+  --color-surface-dim: #131313;
+  --color-surface-bright: #3a3939;
+  --color-surface-container-lowest: #0e0e0e;
+  --color-surface-container-low: #1c1b1b;
+  --color-surface-container: #201f1f;
+  --color-surface-container-high: #2a2a2a;
+  --color-surface-container-highest: #353534;
+  --color-surface-variant: #353534;
+  --color-background: #131313;
+  --color-on-background: #e5e2e1;
+  --color-on-surface: #e5e2e1;
+  --color-on-surface-variant: #e8bdb6;
+  --color-inverse-surface: #e5e2e1;
+  --color-inverse-on-surface: #313030;
+  --color-outline: #ae8882;
+  --color-outline-variant: #5e3f3a;
+  --color-surface-tint: #ffb4a8;
+
+  --color-primary: #ffb4a8;
+  --color-on-primary: #690000;
+  --color-primary-container: #cc0000;
+  --color-on-primary-container: #ffdad4;
+  --color-inverse-primary: #c00000;
+  --color-primary-fixed: #ffdad4;
+  --color-primary-fixed-dim: #ffb4a8;
+  --color-on-primary-fixed: #410000;
+  --color-on-primary-fixed-variant: #930000;
+
+  --color-secondary: #f6be3b;
+  --color-on-secondary: #402d00;
+  --color-secondary-container: #c69302;
+  --color-on-secondary-container: #433000;
+  --color-secondary-fixed: #ffdea0;
+  --color-secondary-fixed-dim: #f6be3b;
+  --color-on-secondary-fixed: #261900;
+  --color-on-secondary-fixed-variant: #5c4300;
+
+  --color-tertiary: #ffb4a8;
+  --color-on-tertiary: #690000;
+  --color-tertiary-container: #bd2d1f;
+  --color-on-tertiary-container: #ffdad4;
+  --color-tertiary-fixed: #ffdad4;
+  --color-tertiary-fixed-dim: #ffb4a8;
+  --color-on-tertiary-fixed: #410000;
+  --color-on-tertiary-fixed-variant: #920703;
+
+  --color-error: #ffb4ab;
+  --color-on-error: #690005;
+  --color-error-container: #93000a;
+  --color-on-error-container: #ffdad6;
+
+  /* Extras de la prosa de DESIGN.md que el YAML no define */
+  --color-gold-inlay: #daa520; /* bordes dorados */
+  --color-crimson: #8b0000; /* final de degradados y hover */
+  --color-shade: #000000; /* SOLO para sombras vía color-mix(); no usar como fondo ni texto */
+
+  /* Forma: un solo token. Para esquinas redondeadas cambiar solo esta línea. */
+  --radius-*: initial;
+  --radius-control: 0;
+
+  /* Tipografía (las familias las declara fonts.css) */
+  --font-headline: 'Libre Caslon Text', 'Times New Roman', serif;
+  --font-body: 'Chivo', system-ui, sans-serif;
+  --font-label: 'Space Grotesk', system-ui, sans-serif;
+  --font-icon: 'Material Symbols Outlined';
+
+  --text-headline-xl: 4rem;
+  --text-headline-xl--line-height: 1.1;
+  --text-headline-xl--letter-spacing: 0.05em;
+  --text-headline-xl--font-weight: 700;
+
+  --text-headline-lg: 3rem;
+  --text-headline-lg--line-height: 1.2;
+  --text-headline-lg--letter-spacing: 0.02em;
+  --text-headline-lg--font-weight: 700;
+
+  --text-headline-lg-mobile: 2rem;
+  --text-headline-lg-mobile--line-height: 1.2;
+  --text-headline-lg-mobile--font-weight: 700;
+
+  --text-headline-md: 2rem;
+  --text-headline-md--line-height: 1.3;
+  --text-headline-md--font-weight: 700; /* DESIGN.md pide 600; la fuente solo tiene 400 y 700 */
+
+  --text-body-lg: 1.125rem;
+  --text-body-lg--line-height: 1.6;
+  --text-body-lg--font-weight: 400;
+
+  --text-body-md: 1rem;
+  --text-body-md--line-height: 1.6;
+  --text-body-md--font-weight: 400;
+
+  --text-label-caps: 0.875rem;
+  --text-label-caps--line-height: 1;
+  --text-label-caps--letter-spacing: 0.2em;
+  --text-label-caps--font-weight: 700;
+
+  --text-stat-lg: 2.5rem;
+  --text-stat-lg--line-height: 1;
+  --text-stat-lg--letter-spacing: -0.02em;
+  --text-stat-lg--font-weight: 700;
+
+  /* Espaciado con nombre (la escala numérica por defecto se mantiene) */
+  --spacing-unit: 8px;
+  --spacing-gutter: 24px;
+  --spacing-margin-desktop: 64px;
+  --spacing-margin-mobile: 16px;
+  --container-page: 90rem; /* 1440px: max-w-page */
+
+  /* Efectos: derivados de las variables de color (Q9) */
+  --shadow-glow-blood: 0 0 20px color-mix(in srgb, var(--color-primary-container) 40%, transparent);
+  --shadow-glow-blood-strong: 0 0 20px
+    color-mix(in srgb, var(--color-primary-container) 60%, transparent);
+  --shadow-glow-gold: 0 0 15px color-mix(in srgb, var(--color-gold-inlay) 15%, transparent);
+  --shadow-forged: 0 4px 15px color-mix(in srgb, var(--color-crimson) 40%, transparent);
+  --inset-shadow-carved: inset 0 2px 4px color-mix(in srgb, var(--color-shade) 80%, transparent);
+  --inset-shadow-inlay: inset 0 0 10px color-mix(in srgb, var(--color-gold-inlay) 10%, transparent);
+  --text-shadow-engraved: 0 2px 4px color-mix(in srgb, var(--color-shade) 60%, transparent); /* propuesto: ajustar con verify */
+  --text-shadow-gold-glow: 0 0 10px color-mix(in srgb, var(--color-secondary) 30%, transparent);
+}
+
+/* Tamaños del corte de 45° (los usa SgCard) */
+:root {
+  --cut-sm: 8px;
+  --cut-md: 12px;
+  color-scheme: dark;
+}
+
+@layer base {
+  body {
+    @apply bg-background text-on-surface font-body text-body-md;
+  }
+}
