@@ -1,0 +1,365 @@
+<ng-container *transloco="let t; prefix: 'uikit'">
+  <main class="stone-bg mx-auto max-w-page px-margin-desktop py-12">
+    <h1 class="font-headline text-headline-lg uppercase">{{ t('title') }}</h1>
+    <p class="mt-4 font-body text-body-lg text-on-surface-variant">{{ t('subtitle') }}</p>
+
+    <section id="kit-utilities" aria-labelledby="kit-utilities-title" class="mt-12">
+      <h2 id="kit-utilities-title" class="font-headline text-headline-md">
+        {{ t('section.utilities') }}
+      </h2>
+
+      <div class="mt-6 grid grid-cols-2 gap-gutter md:grid-cols-5">
+        @for (surface of surfaces; track $index) {
+          <figure>
+            <div [class]="surface.classes"></div>
+            <figcaption class="mt-2 font-label text-label-caps uppercase text-on-surface-variant">
+              {{ t('utilities.' + surface.key) }}
+            </figcaption>
+          </figure>
+        }
+      </div>
+
+      @for (divider of dividers; track $index) {
+        <figure class="mt-8">
+          <div [class]="divider.classes"></div>
+          <figcaption class="mt-2 font-label text-label-caps uppercase text-on-surface-variant">
+            {{ t('utilities.' + divider.key) }}
+          </figcaption>
+        </figure>
+      }
+
+      <h3 class="mt-12 font-label text-label-caps uppercase text-secondary">
+        {{ t('utilities.typography') }}
+      </h3>
+      <dl class="mt-4 flex flex-col gap-4">
+        @for (step of typeScale; track $index) {
+          <div class="flex items-baseline gap-gutter">
+            <dt class="w-48 shrink-0 font-label text-xs text-on-surface-variant">
+              {{ step.name }}
+            </dt>
+            <dd [class]="step.classes">{{ t('utilities.sample') }}</dd>
+          </div>
+        }
+      </dl>
+
+      <h3 class="mt-12 font-label text-label-caps uppercase text-secondary">
+        {{ t('utilities.palette') }}
+      </h3>
+      <ul class="mt-4 grid grid-cols-2 gap-4 md:grid-cols-5">
+        @for (swatch of swatches; track $index) {
+          <li>
+            <div class="h-12 border border-outline-variant" [class]="swatch.classes"></div>
+            <span class="font-label text-xs text-on-surface-variant">{{ swatch.name }}</span>
+          </li>
+        }
+      </ul>
+    </section>
+
+    <section id="kit-icon" aria-labelledby="kit-icon-title" class="mt-12">
+      <h2 id="kit-icon-title" class="font-headline text-headline-md">{{ t('section.icon') }}</h2>
+
+      <h3 class="mt-6 font-label text-label-caps uppercase text-secondary">
+        {{ t('icon.outlined') }}
+      </h3>
+      <div class="mt-4 flex gap-gutter text-secondary">
+        @for (name of fillSamples; track name) {
+          <sg-icon [name]="name" [size]="48" />
+        }
+      </div>
+
+      <h3 class="mt-6 font-label text-label-caps uppercase text-secondary">
+        {{ t('icon.filled') }}
+      </h3>
+      <div class="mt-4 flex gap-gutter text-secondary">
+        @for (name of fillSamples; track name) {
+          <sg-icon [name]="name" [size]="48" [filled]="true" />
+        }
+      </div>
+
+      <h3 class="mt-6 font-label text-label-caps uppercase text-secondary">
+        {{ t('icon.sizes') }}
+      </h3>
+      <div class="mt-4 flex items-end gap-gutter">
+        @for (size of iconSizes; track size) {
+          <sg-icon name="shield" [size]="size" />
+        }
+      </div>
+
+      <h3 class="mt-6 font-label text-label-caps uppercase text-secondary">
+        {{ t('icon.catalog') }}
+      </h3>
+      <ul class="mt-4 grid grid-cols-3 gap-4 md:grid-cols-6">
+        @for (name of iconNames; track name) {
+          <li class="flex flex-col items-center gap-2 border border-outline-variant p-4">
+            <sg-icon [name]="name" [size]="32" />
+            <span class="font-label text-xs text-on-surface-variant">{{ name }}</span>
+          </li>
+        }
+      </ul>
+    </section>
+    <section id="kit-button" aria-labelledby="kit-button-title" class="mt-12">
+      <h2 id="kit-button-title" class="font-headline text-headline-md">
+        {{ t('section.button') }}
+      </h2>
+      @for (variant of buttonVariants; track variant) {
+        <div class="mt-6 flex flex-wrap items-center gap-gutter">
+          <button sgButton type="button" [variant]="variant">{{ t('button.' + variant) }}</button>
+          <button sgButton type="button" [variant]="variant" disabled>
+            {{ t('button.disabled') }}
+          </button>
+          <button sgButton type="button" [variant]="variant">
+            <sg-icon name="add" [size]="16" />
+            {{ t('button.withIcon') }}
+          </button>
+        </div>
+      }
+      <div class="mt-6 flex items-center gap-gutter">
+        <a sgButton variant="secondary" href="ui-kit#kit-button">{{ t('button.asLink') }}</a>
+        <button
+          sgButton
+          type="button"
+          variant="ghost"
+          [attr.aria-label]="t('button.iconOnlyLabel')"
+        >
+          <sg-icon name="delete" />
+        </button>
+        <button sgButton type="button" id="kit-button-focus">{{ t('button.primary') }}</button>
+      </div>
+    </section>
+
+    <section id="kit-field" aria-labelledby="kit-field-title" class="mt-12">
+      <h2 id="kit-field-title" class="font-headline text-headline-md">{{ t('section.field') }}</h2>
+      <div class="mt-6 grid max-w-3xl grid-cols-2 gap-gutter">
+        <sg-field [label]="t('field.normal')">
+          <input sgInput type="text" [placeholder]="t('field.placeholder')" />
+        </sg-field>
+        <div>
+          <label
+            for="kit-input-focus"
+            class="mb-2 block font-label text-label-caps uppercase text-on-surface-variant"
+            >{{ t('field.focus') }}</label
+          >
+          <input sgInput id="kit-input-focus" type="text" [placeholder]="t('field.placeholder')" />
+        </div>
+        <sg-field [label]="t('field.disabled')">
+          <input sgInput type="text" disabled [placeholder]="t('field.placeholder')" />
+        </sg-field>
+        <sg-field [label]="t('field.select')">
+          <select sgInput>
+            <option>{{ t('field.optionA') }}</option>
+            <option>{{ t('field.optionB') }}</option>
+          </select>
+        </sg-field>
+        <sg-field [label]="t('field.withHint')" [hint]="t('field.hint')">
+          <input sgInput type="text" [placeholder]="t('field.placeholder')" />
+        </sg-field>
+        <sg-field [label]="t('field.withError')" [error]="t('field.error')">
+          <input sgInput type="text" [placeholder]="t('field.placeholder')" />
+        </sg-field>
+      </div>
+    </section>
+
+    <section id="kit-card" aria-labelledby="kit-card-title" class="mt-12">
+      <h2 id="kit-card-title" class="font-headline text-headline-md">{{ t('section.card') }}</h2>
+      <div class="mt-6 grid grid-cols-3 gap-gutter">
+        @for (card of cards; track $index) {
+          <sg-card [tone]="card.tone" [inlay]="card.inlay" [cut]="card.cut">
+            <div class="p-6">
+              <p class="font-label text-label-caps uppercase text-secondary">
+                {{ t('card.' + card.tone) }}
+              </p>
+              <p class="mt-2 text-on-surface-variant">
+                {{ t('card.' + card.cutKey) }}
+                @if (card.inlay) {
+                  · {{ t('card.inlay') }}
+                }
+              </p>
+              <p class="mt-2">{{ t('card.body') }}</p>
+            </div>
+          </sg-card>
+        }
+      </div>
+      <div id="kit-card-zoom" class="mt-6 flex w-64 gap-gutter p-2">
+        <sg-card class="h-16 w-28" cut="tr" />
+        <sg-card class="h-16 w-28" cut="tr-bl" [inlay]="true" />
+      </div>
+    </section>
+
+    <section id="kit-badge" aria-labelledby="kit-badge-title" class="mt-12">
+      <h2 id="kit-badge-title" class="font-headline text-headline-md">{{ t('section.badge') }}</h2>
+      @for (dot of [false, true]; track dot) {
+        <div class="mt-6 flex items-center gap-gutter">
+          <span class="w-32 font-label text-xs text-on-surface-variant">
+            {{ t(dot ? 'badge.withDot' : 'badge.withoutDot') }}
+          </span>
+          @for (tone of badgeTones; track tone) {
+            <sg-badge [tone]="tone" [dot]="dot">{{ t('badge.' + tone) }}</sg-badge>
+          }
+        </div>
+      }
+    </section>
+
+    <section id="kit-stat" aria-labelledby="kit-stat-title" class="mt-12">
+      <h2 id="kit-stat-title" class="font-headline text-headline-md">{{ t('section.stat') }}</h2>
+      <div class="mt-6 grid max-w-3xl grid-cols-3 gap-gutter">
+        <sg-stat
+          class="border-l-2 border-secondary pl-6"
+          [label]="t('stat.label')"
+          value="180"
+          [unit]="t('stat.unit')"
+          [hint]="t('stat.hint')"
+        />
+        <sg-stat
+          class="border-l-2 border-secondary pl-6"
+          [label]="t('stat.labelPlain')"
+          value="14,5"
+          [unit]="t('stat.hours')"
+        />
+        <sg-stat
+          class="border-l-2 border-secondary pl-6"
+          [label]="t('stat.warriors')"
+          [value]="124"
+        />
+      </div>
+    </section>
+
+    <section id="kit-phalanx" aria-labelledby="kit-phalanx-title" class="mt-12">
+      <h2 id="kit-phalanx-title" class="font-headline text-headline-md">
+        {{ t('section.phalanx') }}
+      </h2>
+      <div class="mt-6 flex max-w-md flex-col gap-4">
+        @for (bar of phalanxBars; track $index) {
+          <div>
+            <p class="mb-2 font-label text-xs text-on-surface-variant">
+              {{ t('phalanx.' + bar.key) }} ({{ bar.value }}%)
+            </p>
+            <sg-phalanx-bar
+              [value]="bar.value"
+              [segments]="bar.segments"
+              [label]="t('phalanx.label')"
+            />
+          </div>
+        }
+      </div>
+    </section>
+    <section id="kit-state-panel" aria-labelledby="kit-state-panel-title" class="mt-12">
+      <h2 id="kit-state-panel-title" class="font-headline text-headline-md">
+        {{ t('section.statePanel') }}
+      </h2>
+      <div class="mt-6 grid grid-cols-3 gap-gutter">
+        <sg-state-panel kind="loading" [title]="t('statePanel.loadingTitle')" />
+        <sg-state-panel
+          kind="error"
+          icon="error"
+          [title]="t('statePanel.errorTitle')"
+          [description]="t('statePanel.errorDescription')"
+        >
+          <button sgButton variant="secondary" type="button" id="kit-state-retry">
+            {{ t('statePanel.retry') }}
+          </button>
+        </sg-state-panel>
+        <sg-state-panel
+          kind="empty"
+          icon="event_busy"
+          [title]="t('statePanel.emptyTitle')"
+          [description]="t('statePanel.emptyDescription')"
+        />
+      </div>
+    </section>
+
+    <section id="kit-table" aria-labelledby="kit-table-title" class="mt-12">
+      <h2 id="kit-table-title" class="font-headline text-headline-md">{{ t('section.table') }}</h2>
+      <sg-card class="mt-6">
+        <table sgTable>
+          <caption class="sr-only">
+            {{
+              t('table.caption')
+            }}
+          </caption>
+          <thead>
+            <tr>
+              <th scope="col">{{ t('table.name') }}</th>
+              <th scope="col">{{ t('table.role') }}</th>
+              <th scope="col" class="text-center">{{ t('table.status') }}</th>
+              <th scope="col" class="text-right">{{ t('table.actions') }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (row of rows; track row.code) {
+              <tr>
+                <td>
+                  <span class="block font-headline text-body-lg">{{ row.name }}</span>
+                  <span class="font-label text-xs text-on-surface-variant">{{ row.code }}</span>
+                </td>
+                <td>
+                  <sg-badge [tone]="row.role === 'employee' ? 'blood' : 'gold'">
+                    {{ t('table.' + row.role) }}
+                  </sg-badge>
+                </td>
+                <td class="text-center">
+                  <sg-badge [tone]="row.active ? 'blood' : 'muted'" [dot]="true">
+                    {{ t(row.active ? 'table.active' : 'table.inactive') }}
+                  </sg-badge>
+                </td>
+                <td>
+                  <div class="flex justify-end gap-2">
+                    <button
+                      sgButton
+                      variant="ghost"
+                      type="button"
+                      [attr.aria-label]="t('table.edit')"
+                    >
+                      <sg-icon name="edit" />
+                    </button>
+                    <button
+                      sgButton
+                      variant="ghost"
+                      type="button"
+                      [attr.aria-label]="t('table.delete')"
+                    >
+                      <sg-icon name="delete" />
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </sg-card>
+    </section>
+
+    <section id="kit-pagination" aria-labelledby="kit-pagination-title" class="mt-12">
+      <h2 id="kit-pagination-title" class="font-headline text-headline-md">
+        {{ t('section.pagination') }}
+      </h2>
+      @let labels =
+        {
+          navigation: t('pagination.navigation'),
+          previous: t('pagination.previous'),
+          next: t('pagination.next'),
+          summary: t('pagination.summary', { shown: 4, total: 300 }),
+        };
+      @for (sample of paginationCases; track sample.key) {
+        <h3 class="mt-6 mb-2 font-label text-label-caps uppercase text-secondary">
+          {{ t('pagination.' + sample.key) }}
+        </h3>
+        <sg-pagination
+          [page]="sample.page"
+          [pageSize]="20"
+          [totalCount]="sample.totalCount"
+          [labels]="labels"
+        />
+      }
+      <h3 class="mt-6 mb-2 font-label text-label-caps uppercase text-secondary">
+        {{ t('pagination.interactive') }}
+      </h3>
+      <sg-pagination
+        [page]="page()"
+        [pageSize]="20"
+        [totalCount]="300"
+        [labels]="labels"
+        (pageChange)="page.set($event)"
+      />
+    </section>
+  </main>
+</ng-container>

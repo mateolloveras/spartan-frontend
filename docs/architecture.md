@@ -157,3 +157,48 @@ provideRepository(BookingRepository, { http: HttpBookingRepository, fake: InMemo
 - **Interceptor de T-007**: debe filtrar por `API_BASE_URL` (ver 3.4).
 - **Ruta desconocida**: `app.routes.ts` está vacío hasta T-005/T-007; una URL inexistente deja un error de router en consola. Esperado.
 - **Sin pantallas**: T-003 no implementa pantallas; el diseño de referencia (`spartan-design/`) se usa desde T-004.
+
+## 10. Estilos, primitivas `Sg*` y kit de desarrollo (T-004)
+
+> Agregado en T-004. Los componentes de interfaz se documentan en `docs/ui-primitives.md`; la página `/ui-kit`, en `docs/modules/ui-kit.md`.
+
+### 10.1 Estilos
+
+`src/styles.css` importa, en este orden: Tailwind (con `source('./')`), `styles/fonts.css`, `styles/tokens.css` y `styles/primitives.css`.
+
+- `styles/tokens.css`: bloque `@theme` y única fuente de color, tipografía, espaciado, sombras y radio. El radio es 0 por diseño (`--radius-control: 0`); los colores se definen con la paleta cerrada (`--color-*: initial` seguido de la paleta del diseño). Es el único archivo de `src/` con valores hexadecimales.
+- `styles/primitives.css`: utilidades `@utility` que expresan el lenguaje visual del diseño (`forged`, `carved`, `slab`, `parchment`, `inlay`, `stone-bg`, `torchlight`, `spear`, `meander`, `blade`, `cut-tr`, `cut-tr-bl`). Usan solo variables de `tokens.css`, sin hex ni `rgb()` literales (los derivados se calculan con `color-mix()`). Las clases de Tailwind se escriben completas en el código para que el compilador las detecte; no se arman por concatenación.
+- `styles/fonts.css`: declaraciones `@font-face` locales para Libre Caslon Text, Chivo, Space Grotesk y Material Symbols Outlined. Las rutas son `/fonts/...`.
+- Ninguna hoja ni plantilla pide recursos externos (Google Fonts, CDN, `transparenttextures`). Verificado con grep en T-004.
+
+### 10.2 Fuentes e íconos (`public/fonts`)
+
+- Origen y licencias: `public/fonts/README.md` (tabla con versión, licencia y origen). Libre Caslon Text, Chivo y Space Grotesk son SIL OFL 1.1; Material Symbols Outlined es Apache 2.0. Cada carpeta conserva su licencia.
+- Los `.woff2` se obtienen de los paquetes `@fontsource` con `npm pack`, sin agregarlos como dependencias del proyecto. Solo se copian los archivos usados (subconjunto `latin`).
+- Material Symbols usa un subconjunto: `public/fonts/material-symbols/icons.txt` lista los íconos (orden alfabético, requerido por la API). Para agregar un ícono: sumarlo a `icons.txt`, regenerar el subconjunto con los comandos del README y sumarlo al catálogo de `/ui-kit`. Un ícono fuera del subconjunto se dibuja como texto con su nombre.
+- `public/patterns/meander.svg` (la greca) no lleva hex ni atributo `fill`: se usa como máscara CSS, así que solo importa su alfa y el color lo aporta `tokens.css`.
+- Tamaño: el subconjunto de íconos pesa unos 8,7 kB. El bundle inicial de producción pesa 238,44 kB sin comprimir (62,86 kB transferidos), con la CSS de tokens y utilidades incluida.
+
+### 10.3 `shared/ui`: primitivas y barrel
+
+- Carpeta `src/app/shared/ui/` con una subcarpeta por primitiva (ts, html, spec) y el barrel `index.ts`. Los consumidores importan desde el barrel; los tipos (`SgBadgeTone`, `SgButtonVariant`, `SgCardCut`, `SgCardTone`, `SgStateKind`, `SgPaginationLabels`) se exportan con `export type`.
+- Criterio componente/directiva: una **directiva** extiende un elemento nativo y conserva su semántica y atributos (`button[sgButton]`, `input[sgInput]`, `select[sgInput]`, `textarea[sgInput]`, `table[sgTable]`), así que `disabled`, `type` y el teclado siguen funcionando sin reimplementarlos. Un **componente** tiene plantilla propia o una estructura que el consumidor no debe escribir (`sg-icon`, `sg-field`, `sg-card`, `sg-badge`, `sg-stat`, `sg-phalanx-bar`, `sg-state-panel`, `sg-pagination`).
+- Reglas de las primitivas: sin textos fijos (todo llega por input o por proyección); sin `ngClass`, `ngStyle`, `@HostBinding` ni `OnPush`; sin `standalone: true` explícito; `focus-visible` en todo lo interactivo.
+- `pagination/page-window.ts` calcula la ventana de páginas con elipsis; tiene su propio spec.
+- Tests (vitest): paginación (cálculo de páginas, ventana, extremos, `aria-current`, `pageChange`), barra de falange (límites 0..100), tarjeta (tono, incrustación, corte), ícono (relleno) y panel de estado (`role` según el tipo).
+
+### 10.4 Página de desarrollo `/ui-kit` y exclusión de producción
+
+- Mecanismo: `src/app/dev.routes.ts` exporta las rutas de desarrollo (`ui-kit`) y `app.routes.ts` las incluye. En `angular.json`, la configuración `production` reemplaza `dev.routes.ts` por `dev.routes.prod.ts` (lista vacía) con `fileReplacements`, y excluye `i18n/uikit/**` de los assets con `assets.ignore`.
+- Resultado: el build de producción no contiene `ui-kit`, `UiKit` ni `uikit`, y `dist/.../i18n/` solo tiene `es.json`. El build de desarrollo sí incluye la página.
+- Textos de la página: claves `uikit.*` en `public/i18n/uikit/es.json`, cargadas con `provideTranslocoScope('uikit')` en las rutas de la página. Esa carpeta queda fuera del build de producción.
+- Cómo se verifica: `npm run build` (producción) y un grep de `ui-kit|UiKit|uikit` sobre `dist/`. Ver `docs/modules/ui-kit.md`.
+- La página no tiene guards: solo existe en desarrollo. Cuando T-007 agregue Keycloak, revisar si la ruta necesita algo más.
+
+### 10.5 Verificación visual (Playwright)
+
+- `playwright` `^1.66.1` es devDependency (`package.json`). Scripts: `scripts/screenshot.mjs` (captura de una ruta o de un selector, con `focus=` o `hover=` y `SCALE` para mirar bordes) y `scripts/crop.mjs` (recorte de la referencia de `spartan-design/`).
+- En una máquina nueva, después de `npm install`: `npx playwright install chromium`. Sin ese paso, los scripts no arrancan.
+- Los scripts usan `http://localhost:4200`: levantar `ng serve` antes y apagarlo al terminar. Los scripts salen con código 1 si hay errores de consola o peticiones externas.
+- En Git Bash, anteponer `MSYS_NO_PATHCONV=1` al llamar a `screenshot.mjs` para que la ruta de salida no se convierta.
+- Las capturas van a `.verify/`, que está ignorada por git.

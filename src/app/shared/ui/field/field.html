@@ -1,0 +1,13 @@
+<label
+  [attr.for]="controlId"
+  class="mb-2 block font-label text-label-caps uppercase text-on-surface-variant"
+  >{{ label() }}</label
+>
+<ng-content />
+@if (error(); as message) {
+  <p [id]="descriptionId" role="alert" class="mt-2 font-body text-body-md text-error">
+    {{ message }}
+  </p>
+} @else if (hint(); as text) {
+  <p [id]="descriptionId" class="mt-2 font-body text-body-md text-on-surface-variant">{{ text }}</p>
+}

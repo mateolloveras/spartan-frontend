@@ -1,5 +1,23 @@
 # Changelog — SpartanGym Frontend
 
+## [2026-12-28] — T-004 Tokens de diseño y primitivas base Sg*
+
+### Agregado
+- Paleta, tipografía, escala de espaciado, sombras y radio 0 del diseño de Molon Labe, definidos una sola vez para toda la aplicación.
+- Fuentes Libre Caslon Text, Chivo, Space Grotesk y el subconjunto de íconos Material Symbols, servidas desde la propia aplicación. No se piden fuentes a servicios externos.
+- Utilidades visuales del diseño: forjado, tallado, losa, pergamino, incrustación dorada, fondo de piedra, luz de antorcha, divisor de lanza, greca, hoja y cortes diagonales.
+- Once componentes base de interfaz: ícono, botón, campo de texto, campo con etiqueta y ayuda, tarjeta, insignia, estadística, barra de falange, panel de estado, tabla y paginación.
+- Página de desarrollo `/ui-kit` con todas las variantes y estados de los componentes. Solo existe en el build de desarrollo; no se incluye en producción.
+- Verificación visual de los componentes contra los diseños de referencia con Playwright (dependencia de desarrollo).
+
+### Cambiado
+- La hoja de estilos principal importa las fuentes, los tokens y las utilidades visuales.
+- Las rutas de desarrollo se cargan solo en el build de desarrollo.
+
+### Notas para el equipo
+- En una máquina nueva, después de `npm install`, correr `npx playwright install chromium` para habilitar la verificación visual.
+- Los componentes se importan desde `src/app/shared/ui` (barrel `index.ts`).
+
 ## [2026-10-15] — T-003 Proyecto Angular 22 base: capas, Tailwind, Transloco y capa de datos
 
 ### Agregado

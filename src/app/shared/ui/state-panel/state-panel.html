@@ -1,0 +1,13 @@
+@if (icon(); as name) {
+  <sg-icon [name]="name" [size]="48" [class]="iconTone()" />
+} @else if (kind() === 'loading') {
+  <span
+    aria-hidden="true"
+    class="size-12 animate-spin rounded-full border-2 border-outline-variant border-t-primary-container motion-reduce:animate-none"
+  ></span>
+}
+<p class="font-headline text-headline-md text-on-surface">{{ title() }}</p>
+@if (description(); as text) {
+  <p class="font-body text-body-md text-on-surface-variant">{{ text }}</p>
+}
+<div class="mt-2 flex gap-4 empty:hidden"><ng-content /></div>

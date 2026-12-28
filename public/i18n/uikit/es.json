@@ -1,0 +1,124 @@
+{
+  "title": "Kit de interfaz",
+  "subtitle": "Página de desarrollo con las primitivas Sg* y las utilidades visuales. No existe en producción.",
+  "section": {
+    "utilities": "Utilidades",
+    "icon": "Íconos",
+    "button": "Botones",
+    "field": "Campos",
+    "card": "Tarjetas",
+    "badge": "Insignias",
+    "stat": "Estadísticas",
+    "phalanx": "Barra de falange",
+    "statePanel": "Paneles de estado",
+    "table": "Tabla",
+    "pagination": "Paginación"
+  },
+  "utilities": {
+    "typography": "Escala tipográfica",
+    "palette": "Paleta",
+    "sample": "Molon Labe: ¡ven y tómalas, guerrero!",
+    "forged": "Forjado",
+    "carved": "Tallado",
+    "slab": "Losa",
+    "parchment": "Pergamino",
+    "inlay": "Incrustación dorada",
+    "stoneBg": "Fondo de piedra",
+    "torchlight": "Luz de antorcha",
+    "spear": "Divisor de lanza",
+    "meander": "Greca",
+    "blade": "Hoja",
+    "cutTr": "Corte superior derecho",
+    "cutTrBl": "Cortes opuestos"
+  },
+  "icon": {
+    "outlined": "Sin relleno",
+    "filled": "Con relleno",
+    "sizes": "Tamaños",
+    "catalog": "Catálogo del subconjunto"
+  },
+  "button": {
+    "primary": "Entrar",
+    "secondary": "Ver detalle",
+    "ghost": "Editar",
+    "disabled": "Deshabilitado",
+    "withIcon": "Agregar",
+    "asLink": "Ir al inicio",
+    "iconOnlyLabel": "Eliminar"
+  },
+  "field": {
+    "placeholder": "Escribí un nombre",
+    "hint": "Como figura en tu documento.",
+    "error": "Este campo es obligatorio.",
+    "normal": "Normal",
+    "focus": "Con foco",
+    "disabled": "Deshabilitado",
+    "withHint": "Con ayuda",
+    "withError": "Con error",
+    "select": "Rol",
+    "optionA": "Cliente",
+    "optionB": "Empleado"
+  },
+  "card": {
+    "slab": "Losa",
+    "parchment": "Pergamino",
+    "inlay": "Con incrustación",
+    "cutNone": "Sin corte",
+    "cutTr": "Corte superior derecho",
+    "cutTrBl": "Cortes opuestos",
+    "body": "Contenido de la tarjeta."
+  },
+  "badge": {
+    "blood": "Activo",
+    "gold": "Cliente",
+    "muted": "Inactivo",
+    "withDot": "Con punto",
+    "withoutDot": "Sin punto"
+  },
+  "stat": {
+    "label": "Peso muerto máx.",
+    "unit": "kg",
+    "hint": "+5 kg esta semana",
+    "labelPlain": "Horas de batalla",
+    "hours": "h",
+    "warriors": "Guerreros activos"
+  },
+  "phalanx": {
+    "empty": "Vacía",
+    "partial": "Parcial",
+    "full": "Completa",
+    "label": "Progreso de la sesión"
+  },
+  "statePanel": {
+    "loadingTitle": "Cargando…",
+    "errorTitle": "No pudimos cargar los datos",
+    "errorDescription": "Intentá nuevamente en unos minutos.",
+    "retry": "Reintentar",
+    "emptyTitle": "Todavía no hay registros",
+    "emptyDescription": "Cuando haya datos, los vas a ver acá."
+  },
+  "table": {
+    "caption": "Guerreros del gimnasio",
+    "name": "Nombre",
+    "role": "Rol",
+    "status": "Estado",
+    "actions": "Acciones",
+    "edit": "Editar",
+    "delete": "Eliminar",
+    "active": "Activo",
+    "inactive": "Inactivo",
+    "client": "Cliente",
+    "employee": "Empleado"
+  },
+  "pagination": {
+    "navigation": "Paginación",
+    "previous": "Anterior",
+    "next": "Siguiente",
+    "summary": "Mostrando {{shown}} de {{total}} guerreros",
+    "first": "Primera página",
+    "middle": "Página intermedia",
+    "last": "Última página",
+    "single": "Una sola página",
+    "interactive": "Interactiva"
+  }
+}
