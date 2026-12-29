@@ -16,20 +16,32 @@
 ```
 src/app/
 ├── core/        Modelos y contratos. Sin imports de @angular/* ni de @jsverse/*.
+│   ├── auth/    SessionProvider (abstracta), Session, UserRole, primaryRole
 │   ├── errors/  AppError, AppErrorKind
 │   └── shared/  Page<T>
 ├── data/        Única capa con HTTP y snake_case. Implementa los contratos de core/.
 │   ├── api-config.ts       API_BASE_URL (InjectionToken)
 │   ├── data.providers.ts   provideDataLayer(fakeModules)
+│   ├── auth/               InMemorySessionProvider, provideFakeSession (sesión falsa hasta T-007)
 │   └── shared/
 │       ├── http-error.ts        toAppError, mapHttpError
 │       └── provide-repository.ts provideRepository(token, {http, fake}, useFake)
-├── features/    Pantallas por módulo (store con signals, páginas). Vacía en T-003.
-├── shared/      Código transversal de UI y soporte. Hoy: shared/i18n/.
-│   └── i18n/    provideAppI18n(), TranslocoHttpLoader
-├── layout/      Shell de la aplicación. Vacía en T-003 (T-005).
+├── features/    Pantallas por módulo (store con signals, páginas).
+│   ├── coming-soon/  ComingSoonPage: placeholder "Próximamente" de cada sección (T-005)
+│   └── not-found/    NotFoundPage: "Página no encontrada", fuera del shell (T-005)
+├── shared/      Código transversal de UI y soporte.
+│   ├── i18n/       provideAppI18n(), TranslocoHttpLoader
+│   ├── navigation/ homeUrl(role): pantalla de inicio de cada rol (T-005)
+│   └── ui/         Primitivas Sg* (T-004)
+├── layout/      Shell de la aplicación (T-005).
+│   ├── shell/      Shell: contenedor que lee la sesión y arma la navegación
+│   ├── sidebar/    Barra lateral con el menú del rol
+│   ├── topbar/     Barra superior: marca y rol
+│   ├── footer/     Pie
+│   └── navigation.ts  NAVIGATION: menú y botón destacado por rol
+├── dev.routes*.ts  Rutas de desarrollo (`/ui-kit`), según el build (T-004)
 ├── app.config.ts   Composición de providers
-├── app.routes.ts   Rutas (vacías en T-003)
+├── app.routes.ts   Rutas: shell con áreas por rol, "Próximamente" y "no encontrado"
 └── app.ts / app.html   Raíz: solo <router-outlet />
 ```
 
@@ -104,6 +116,7 @@ provideRepository(BookingRepository, { http: HttpBookingRepository, fake: InMemo
   - `errors.validation`, `errors.unauthorized`, `errors.forbidden`, `errors.not-found`, `errors.conflict`, `errors.unknown`: mensaje por `AppErrorKind`.
   - `common.retry`: botón "Reintentar".
   - `form.errors.required`, `form.errors.minlength`, `form.errors.email`, `form.errors.invalid`: mensajes de validación de formularios.
+  - `shell.*`, `roles.*`, `nav.*`, `comingSoon.*`, `notFound.*`: shell, menú por rol, placeholder y página no encontrada (T-005). Detalle en `docs/modules/shell.md`.
 - Las claves de cada módulo se agregan en su propio archivo o sección; todo texto de UI va por Transloco, nunca hardcodeado.
 - Tests: `shared/i18n/translations.spec.ts` verifica que `es.json` tenga las claves obligatorias.
 
@@ -117,12 +130,13 @@ provideRepository(BookingRepository, { http: HttpBookingRepository, fake: InMemo
 
 ## 6. Entornos y reemplazo por configuración
 
-| Archivo | `apiUrl` | `fakeModules` |
-|---|---|---|
-| `src/environments/environment.ts` (dev, por defecto) | `http://localhost:5000/api` | `[]` |
-| `src/environments/environment.prod.ts` | `/api` | `[]` |
+| Archivo | `apiUrl` | `fakeModules` | `fakeSession` |
+|---|---|---|---|
+| `src/environments/environment.ts` (dev, por defecto) | `http://localhost:5000/api` | `[]` | `{ name: 'Leónidas I', roles: ['client'] }` |
+| `src/environments/environment.prod.ts` | `/api` | `[]` | `{ name: 'Leónidas I', roles: ['client'] }` |
 
 - Tipo común: `src/environments/environment.model.ts` (`interface Environment`). Ambos archivos lo tipan explícitamente.
+- `fakeSession` (T-005) es la sesión falsa que usa el shell. Para probar otro rol se cambia `roles` (puede ir vacío o con varios). T-007 la reemplaza por la sesión de Keycloak.
 - `angular.json`, configuración `production`: `fileReplacements` reemplaza `environment.ts` por `environment.prod.ts`. La configuración `development` no reemplaza.
 - No hay `production` ni `googleClientId` en el entorno: el modo productivo se decide con `isDevMode()`.
 - Verificado: el bundle de producción contiene `"/api"` y no contiene `localhost:5000`.
@@ -155,7 +169,7 @@ provideRepository(BookingRepository, { http: HttpBookingRepository, fake: InMemo
 - **`eslint.configs.recommended` omitido**: el plan lo incluía, pero `@eslint/js` no está instalado como dependencia (con ESLint 10 es transitiva y no se declara). `tseslint.configs.recommended` ya incluye el override de reglas de ESLint, así que se pierden pocas reglas core de JS (p. ej. `no-debugger`, `no-dupe-keys`), casi todas cubiertas por el compilador. Si el humano quiere esas reglas: `npm i -D @eslint/js` y agregarlo a `extends`. Decisión opcional del humano.
 - **Deriva en la skill `create-api-repository`**: el ejemplo usa `apiUrl` sin `/api`. El valor real es `http://localhost:5000/api`, y la convención es `apiUrl` sin barra final. Corrección pendiente en la skill (la hace un humano).
 - **Interceptor de T-007**: debe filtrar por `API_BASE_URL` (ver 3.4).
-- **Ruta desconocida**: `app.routes.ts` está vacío hasta T-005/T-007; una URL inexistente deja un error de router en consola. Esperado.
+- **Ruta desconocida**: resuelta en T-005. Cae en `**` y muestra "Página no encontrada". El login y los guards siguen pendientes de T-007; hasta entonces `/auth/login` también cae ahí.
 - **Sin pantallas**: T-003 no implementa pantallas; el diseño de referencia (`spartan-design/`) se usa desde T-004.
 
 ## 10. Estilos, primitivas `Sg*` y kit de desarrollo (T-004)
@@ -202,3 +216,34 @@ provideRepository(BookingRepository, { http: HttpBookingRepository, fake: InMemo
 - Los scripts usan `http://localhost:4200`: levantar `ng serve` antes y apagarlo al terminar. Los scripts salen con código 1 si hay errores de consola o peticiones externas.
 - En Git Bash, anteponer `MSYS_NO_PATHCONV=1` al llamar a `screenshot.mjs` para que la ruta de salida no se convierta.
 - Las capturas van a `.verify/`, que está ignorada por git.
+
+## 11. Sesión, shell y rutas por rol (T-005)
+
+> Agregado en T-005. Detalle de pantallas y menú en `docs/modules/shell.md`.
+
+### 11.1 Sesión
+
+- `core/auth/session.model.ts`: `UserRole = 'client' | 'employee' | 'admin'` (los mismos valores que `spartan-backend/docs/contracts/auth.md`), `Session { name, roles[] }` y `primaryRole(roles)`. Con varios roles manda la prioridad `admin > employee > client`; sin roles devuelve `null`.
+- `core/auth/session.provider.ts`: `SessionProvider` es clase abstracta (sin Angular) con `session$: Observable<Session>`. Emite el valor vigente de forma síncrona al suscribirse.
+- `data/auth/in-memory-session.provider.ts`: implementación en memoria (`of(session)`), registrada por `provideFakeSession(environment.fakeSession)` en `app.config.ts`. `data/auth` no importa `environment`: el valor entra por configuración, como `API_BASE_URL`.
+- En T-007, `SessionProvider` pasa a leer la sesión de Keycloak. `layout/` y `features/` no cambian.
+
+### 11.2 Capa de presentación del shell
+
+- `layout/shell/Shell` es el único componente de `layout/` que inyecta `SessionProvider`. Lee la sesión con `toSignal(..., { requireSync: true })` y pasa a `Topbar`, `Sidebar` y `Footer` solo datos (rol, nombre, navegación).
+- `layout/navigation.ts`: `NAVIGATION` define por rol las entradas (`path`, `labelKey`, `icon`) y el botón destacado opcional (`action`). Solo Client tiene botón.
+- `shared/navigation/home-url.ts`: `homeUrl(role)` devuelve `/<rol>/dashboard` o `null`. Lo usan la redirección de `/` y la página "no encontrado".
+
+### 11.3 Rutas
+
+- `app.routes.ts` declara el shell (`loadComponent`) con tres áreas (`admin`, `employee`, `client`). Cada área redirige su ruta vacía a `dashboard`. Las 14 rutas usan `loadComponent` a `ComingSoonPage` y pasan la clave de sección por `data.titleKey`.
+- `''` redirige a `homeUrl(primaryRole(roles))`. Sin roles redirige a `/not-found`.
+- `**` carga `NotFoundPage` fuera del shell.
+- `withComponentInputBinding()` está activo en `provideRouter`, así que `ComingSoonPage` recibe `titleKey` como input.
+- Las rutas están escritas una por una (no se generan desde `NAVIGATION`). Cada ticket reemplaza solo su línea. T-007 agrega guards por área.
+
+### 11.4 Reglas que aplican
+
+- `layout/` no importa `data/` ni `features/`, tampoco en sus specs. Los specs usan un stub de `SessionProvider`.
+- Textos de la UI solo por Transloco (`shell.*`, `roles.*`, `nav.*`, `comingSoon.*`, `notFound.*`).
+- Estilos: sin hexadecimales nuevos fuera de `styles/tokens.css`; radio 0 (`rounded-control`).

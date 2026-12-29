@@ -1,0 +1,11 @@
+<ng-container *transloco="let t">
+  <h1 class="mb-8 font-headline text-headline-xl tracking-tighter text-on-surface uppercase">
+    {{ t(titleKey()) }}
+  </h1>
+  <sg-state-panel
+    kind="empty"
+    icon="schedule"
+    [title]="t('comingSoon.title')"
+    [description]="t('comingSoon.description')"
+  />
+</ng-container>
