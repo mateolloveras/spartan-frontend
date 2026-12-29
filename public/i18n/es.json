@@ -15,5 +15,43 @@
       "email": "Ingresá un correo electrónico válido.",
       "invalid": "El valor ingresado no es válido."
     }
+  },
+  "shell": {
+    "brand": "MOLON LABE",
+    "title": "STRATEGOS",
+    "footer": "© 480 a. C. Molon Labe Gym. Victoria o muerte.",
+    "navLabel": "Navegación principal"
+  },
+  "roles": { "admin": "Administrador", "employee": "Empleado", "client": "Cliente" },
+  "nav": {
+    "admin": {
+      "dashboard": "War Room",
+      "users": "Usuarios",
+      "plans": "Planes",
+      "memberships": "Membresías",
+      "schedules": "Horarios"
+    },
+    "employee": {
+      "dashboard": "Mi Día",
+      "classes": "Mis Clases",
+      "workouts": "Rutinas",
+      "clients": "Mis Clientes"
+    },
+    "client": {
+      "dashboard": "Mi Fortress",
+      "schedules": "Horarios",
+      "workouts": "Mis Rutinas",
+      "memberships": "Mi Membresía",
+      "logWorkout": "Registrar entrenamiento"
+    }
+  },
+  "comingSoon": {
+    "title": "Próximamente",
+    "description": "Esta sección todavía está en construcción."
+  },
+  "notFound": {
+    "title": "Página no encontrada",
+    "description": "La ruta que buscás no existe.",
+    "back": "Volver al inicio"
   }
 }

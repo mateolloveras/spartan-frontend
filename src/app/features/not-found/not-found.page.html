@@ -1,0 +1,11 @@
+<main
+  *transloco="let t"
+  class="stone-bg flex min-h-dvh flex-col items-center justify-center gap-6 p-margin-desktop text-center"
+>
+  <sg-icon name="help_outline" [size]="48" class="text-outline" />
+  <h1 class="font-headline text-headline-lg text-on-surface uppercase">
+    {{ t('notFound.title') }}
+  </h1>
+  <p class="font-body text-body-lg text-on-surface-variant">{{ t('notFound.description') }}</p>
+  <a sgButton [routerLink]="home()">{{ t('notFound.back') }}</a>
+</main>

@@ -1,5 +1,24 @@
 # Changelog — SpartanGym Frontend
 
+## [2026-12-29] — T-005 Shell de la aplicación con menú por rol
+
+### Agregado
+- Barra lateral con el menú de cada rol (Administrador, Empleado y Cliente), con la sección actual marcada. El cliente tiene además el botón "Registrar entrenamiento".
+- Barra superior con la marca y el rol de la sesión, y pie con la marca y la leyenda del gimnasio.
+- Pantalla "Próximamente" para cada sección del menú. Todavía no tienen contenido.
+- Página "Página no encontrada" para rutas inexistentes, con un botón que lleva al inicio del rol.
+- Al entrar a la raíz, la aplicación lleva a la pantalla de inicio del rol de la sesión.
+- Sesión falsa en memoria (nombre "Leónidas I", rol Cliente) hasta que se integre el inicio de sesión con Keycloak.
+
+### Cambiado
+- La ruta raíz ya no queda vacía: redirige a la pantalla de inicio del rol.
+- El rol y el nombre de la sesión se configuran en el entorno (`fakeSession`) y se pueden cambiar para probar cada rol.
+
+### Notas para el equipo
+- Sin inicio de sesión ni control de acceso por ruta: cualquier usuario puede abrir las pantallas de otro rol por URL. Los guards y el login llegan en T-007.
+- Sin rol en la sesión, el menú está vacío y el botón "Volver al inicio" de la página no encontrada vuelve a la misma página.
+- Solo escritorio. No hay navegación para pantallas móviles.
+
 ## [2026-12-28] — T-004 Tokens de diseño y primitivas base Sg*
 
 ### Agregado
