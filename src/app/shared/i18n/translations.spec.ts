@@ -21,6 +21,16 @@ describe('es.json', () => {
     }
   });
 
+  it('has the session keys', () => {
+    const texts = [
+      es.common.logout,
+      ...Object.values(es.auth.login),
+      ...Object.values(es.auth.noAccess),
+    ];
+    expect(texts).toHaveLength(10);
+    for (const text of texts) expect(text.length).toBeGreaterThan(0);
+  });
+
   it('has an errors.<kind> text for every AppErrorKind', () => {
     const errors = es.errors as Record<string, string>;
     for (const kind of Object.keys(kinds)) {

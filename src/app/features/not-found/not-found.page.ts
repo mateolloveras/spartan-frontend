@@ -16,5 +16,7 @@ import { SgButton, SgIcon } from '../../shared/ui';
 export class NotFoundPage {
   private readonly session = toSignal(inject(SessionProvider).session$, { requireSync: true });
 
-  protected readonly home = computed(() => homeUrl(primaryRole(this.session().roles)) ?? '/');
+  protected readonly home = computed(
+    () => homeUrl(primaryRole(this.session()?.roles ?? [])) ?? '/',
+  );
 }

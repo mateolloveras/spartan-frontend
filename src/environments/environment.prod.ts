@@ -3,5 +3,5 @@ import { Environment } from './environment.model';
 export const environment: Environment = {
   apiUrl: '/api',
   fakeModules: [],
-  fakeSession: { name: 'Leónidas I', roles: ['client'] },
+  keycloak: { url: 'http://localhost:8080', realm: 'spartan-gym', clientId: 'spartan-gym-web' },
 };

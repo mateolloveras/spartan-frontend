@@ -1,5 +1,5 @@
 <app-topbar [userRole]="role()" />
-<app-sidebar [userName]="userName()" [navigation]="navigation()" />
+<app-sidebar [userName]="userName()" [navigation]="navigation()" (signOut)="signOut()" />
 <div class="flex min-h-dvh flex-col pt-20 pl-64">
   <main class="flex-1 p-margin-desktop">
     <div class="mx-auto w-full max-w-page"><router-outlet /></div>

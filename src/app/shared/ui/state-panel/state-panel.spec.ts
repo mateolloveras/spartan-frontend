@@ -1,5 +1,6 @@
 import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import es from '../../../../../public/i18n/es.json';
 import { SgStateKind, SgStatePanel } from './state-panel';
 
 @Component({
@@ -41,6 +42,17 @@ describe('SgStatePanel', () => {
     fixture.componentInstance.kind.set('empty');
     await fixture.whenStable();
     expect(panel.getAttribute('role')).toBe('status');
+  });
+
+  it('announces a forbidden error as an alert', async () => {
+    const fixture = TestBed.createComponent(SgStatePanel);
+    fixture.componentRef.setInput('kind', 'error');
+    fixture.componentRef.setInput('title', es.errors.forbidden);
+    await fixture.whenStable();
+    const panel = fixture.nativeElement as HTMLElement;
+
+    expect(panel.getAttribute('role')).toBe('alert');
+    expect(panel.textContent).toContain('No tenés permisos para ver esto.');
   });
 
   it('renders texts, projected actions and the icon at 48px', async () => {

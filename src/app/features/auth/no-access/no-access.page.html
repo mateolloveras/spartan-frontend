@@ -1,0 +1,11 @@
+<main
+  *transloco="let t"
+  class="stone-bg flex min-h-dvh flex-col items-center justify-center gap-6 p-margin-desktop text-center"
+>
+  <sg-icon name="shield" [size]="48" class="text-outline" />
+  <h1 class="font-headline text-headline-lg text-on-surface uppercase">
+    {{ t('auth.noAccess.title') }}
+  </h1>
+  <p class="font-body text-body-lg text-on-surface-variant">{{ t('auth.noAccess.description') }}</p>
+  <button sgButton type="button" (click)="signOut()">{{ t('common.logout') }}</button>
+</main>

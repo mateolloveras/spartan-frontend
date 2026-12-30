@@ -15,12 +15,17 @@ import { Topbar } from '../topbar/topbar';
   host: { class: 'stone-bg block min-h-dvh' },
 })
 export class Shell {
-  private readonly session = toSignal(inject(SessionProvider).session$, { requireSync: true });
+  private readonly sessionProvider = inject(SessionProvider);
+  private readonly session = toSignal(this.sessionProvider.session$, { requireSync: true });
 
-  protected readonly userName = computed(() => this.session().name);
-  protected readonly role = computed(() => primaryRole(this.session().roles));
+  protected readonly userName = computed(() => this.session()?.name ?? '');
+  protected readonly role = computed(() => primaryRole(this.session()?.roles ?? []));
   protected readonly navigation = computed(() => {
     const role = this.role();
     return role ? NAVIGATION[role] : null;
   });
+
+  protected signOut(): void {
+    void this.sessionProvider.logout();
+  }
 }

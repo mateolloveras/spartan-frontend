@@ -1,5 +1,7 @@
 export type UserRole = 'client' | 'employee' | 'admin';
 
+export const USER_ROLES: readonly UserRole[] = ['client', 'employee', 'admin'];
+
 export interface Session {
   readonly name: string;
   /** Puede estar vacío o traer varios (ver contrato auth.md). */

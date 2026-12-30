@@ -1,10 +1,13 @@
-import { inject } from '@angular/core';
-import { RedirectFunction, Route, Routes } from '@angular/router';
-import { map, take } from 'rxjs';
-import { primaryRole } from './core/auth/session.model';
-import { SessionProvider } from './core/auth/session.provider';
+import { Route, Routes } from '@angular/router';
 import { devRoutes } from './dev.routes';
-import { homeUrl } from './shared/navigation/home-url';
+import {
+  authGuard,
+  homeRedirect,
+  loginGuard,
+  noAccessGuard,
+  notFoundGuard,
+  roleGuard,
+} from './shared/navigation/session.guards';
 
 /** Sección todavía sin construir. Cada ticket reemplaza solo su línea. */
 const comingSoon = (path: string, titleKey: string): Route => ({
@@ -14,24 +17,30 @@ const comingSoon = (path: string, titleKey: string): Route => ({
   data: { titleKey },
 });
 
-const homeRedirect: RedirectFunction = () =>
-  inject(SessionProvider).session$.pipe(
-    take(1),
-    map(({ roles }) => homeUrl(primaryRole(roles)) ?? '/not-found'),
-  );
-
 const toDashboard: Route = { path: '', pathMatch: 'full', redirectTo: 'dashboard' };
 
-// T-007 agrega el login y los guards por área.
 export const routes: Routes = [
   ...devRoutes,
   {
+    path: 'auth/login',
+    canActivate: [loginGuard],
+    loadComponent: () => import('./features/auth/login/login.page').then((m) => m.LoginPage),
+  },
+  {
+    path: 'auth/no-access',
+    canActivate: [noAccessGuard],
+    loadComponent: () =>
+      import('./features/auth/no-access/no-access.page').then((m) => m.NoAccessPage),
+  },
+  {
     path: '',
+    canActivate: [authGuard],
     loadComponent: () => import('./layout/shell/shell').then((m) => m.Shell),
     children: [
       { path: '', pathMatch: 'full', redirectTo: homeRedirect },
       {
         path: 'admin',
+        canActivate: [roleGuard('admin')],
         children: [
           toDashboard,
           comingSoon('dashboard', 'nav.admin.dashboard'),
@@ -43,6 +52,7 @@ export const routes: Routes = [
       },
       {
         path: 'employee',
+        canActivate: [roleGuard('employee')],
         children: [
           toDashboard,
           comingSoon('dashboard', 'nav.employee.dashboard'),
@@ -53,6 +63,7 @@ export const routes: Routes = [
       },
       {
         path: 'client',
+        canActivate: [roleGuard('client')],
         children: [
           toDashboard,
           comingSoon('dashboard', 'nav.client.dashboard'),
@@ -66,6 +77,7 @@ export const routes: Routes = [
   },
   {
     path: '**',
+    canActivate: [notFoundGuard],
     loadComponent: () => import('./features/not-found/not-found.page').then((m) => m.NotFoundPage),
   },
 ];
