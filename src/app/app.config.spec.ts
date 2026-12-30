@@ -7,11 +7,18 @@ import { environment } from '../environments/environment';
 import { appConfig } from './app.config';
 import { SessionProvider } from './core/auth/session.provider';
 import { API_BASE_URL } from './data/api-config';
+import { FakeKeycloakClient } from './data/auth/keycloak-client.fake';
+import { KEYCLOAK_CLIENT } from './data/auth/keycloak.client';
+import { KeycloakSessionProvider } from './data/auth/keycloak-session.provider';
 
 describe('appConfig', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
-      providers: [...appConfig.providers, provideHttpClientTesting()],
+      providers: [
+        ...appConfig.providers,
+        provideHttpClientTesting(),
+        { provide: KEYCLOAK_CLIENT, useClass: FakeKeycloakClient },
+      ],
     });
   });
 
@@ -24,8 +31,10 @@ describe('appConfig', () => {
     expect(TestBed.inject(TranslocoService)).toBeTruthy();
   });
 
-  it('provides the fake session from the environment', async () => {
-    const session = await firstValueFrom(TestBed.inject(SessionProvider).session$);
-    expect(session).toEqual(environment.fakeSession);
+  it('provides the Keycloak session, anonymous at start', async () => {
+    const provider = TestBed.inject(SessionProvider);
+
+    expect(provider).toBeInstanceOf(KeycloakSessionProvider);
+    expect(await firstValueFrom(provider.session$)).toBeNull();
   });
 });

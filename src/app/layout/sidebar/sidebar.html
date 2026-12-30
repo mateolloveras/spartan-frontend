@@ -46,4 +46,11 @@
       }
     }
   </nav>
+
+  <div class="px-4 pt-4">
+    <button sgButton variant="ghost" type="button" class="w-full py-3!" (click)="signOut.emit()">
+      <sg-icon name="logout" [size]="20" />
+      <span>{{ t('common.logout') }}</span>
+    </button>
+  </div>
 </aside>

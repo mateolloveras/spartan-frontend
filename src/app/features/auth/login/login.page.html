@@ -1,0 +1,112 @@
+<main
+  *transloco="let t"
+  class="stone-bg relative flex min-h-dvh items-center justify-center overflow-hidden p-margin-desktop"
+>
+  <div class="fixed inset-0" aria-hidden="true">
+    <img
+      src="/images/login-hero.webp"
+      alt=""
+      class="size-full object-cover opacity-30 grayscale contrast-125"
+    />
+    <div
+      class="absolute inset-0 bg-linear-to-t from-background via-transparent to-background/80"
+    ></div>
+    <div class="torchlight absolute inset-0"></div>
+  </div>
+
+  <div class="relative z-10 flex w-full max-w-xl flex-col items-center">
+    <h1 class="text-center font-headline text-headline-xl tracking-[0.25em] text-primary uppercase">
+      {{ t('shell.brand') }}
+    </h1>
+    <div class="spear mt-4 w-48 [--spear-color:var(--color-gold-inlay)]" aria-hidden="true"></div>
+    <p class="mt-4 font-label text-label-caps text-secondary uppercase">
+      {{ t('auth.login.motto') }}
+    </p>
+
+    <div
+      class="relative mt-12 w-full border-2 border-secondary/40 bg-surface-container-lowest/95 p-10 shadow-2xl"
+    >
+      <div
+        class="meander absolute inset-x-0 top-0 h-3! opacity-30 [--meander-color:var(--color-gold-inlay)]"
+        aria-hidden="true"
+      ></div>
+      <div
+        class="meander absolute inset-x-0 bottom-0 h-3! opacity-30 [--meander-color:var(--color-gold-inlay)]"
+        aria-hidden="true"
+      ></div>
+      @for (corner of corners; track corner) {
+        <div
+          class="pointer-events-none absolute flex size-6 border-secondary p-0.5"
+          [class]="corner"
+        >
+          <span class="size-1.5 bg-secondary/80"></span>
+        </div>
+      }
+
+      <div class="flex flex-col items-center text-center">
+        <span
+          class="flex size-14 items-center justify-center border border-secondary/50 bg-surface-container-lowest text-secondary shadow-glow-gold"
+          aria-hidden="true"
+        >
+          <sg-icon name="shield" [filled]="true" [size]="32" />
+        </span>
+        <h2
+          class="mt-4 font-headline text-body-md font-bold tracking-[0.2em] text-secondary uppercase text-shadow-engraved"
+        >
+          {{ t('auth.login.title') }}
+        </h2>
+        <div class="mt-2 flex items-center gap-4">
+          <span
+            class="h-px w-10 bg-linear-to-r from-transparent via-secondary/60 to-transparent"
+            aria-hidden="true"
+          ></span>
+          <p class="font-label text-xs tracking-[0.25em] text-outline uppercase">
+            {{ t('auth.login.subtitle') }}
+          </p>
+          <span
+            class="h-px w-10 bg-linear-to-r from-transparent via-secondary/60 to-transparent"
+            aria-hidden="true"
+          ></span>
+        </div>
+      </div>
+
+      <div class="mt-8">
+        @if (state() === 'unavailable') {
+          <sg-state-panel
+            kind="error"
+            icon="error"
+            [title]="t('auth.login.unavailableTitle')"
+            [description]="t('auth.login.unavailableDescription')"
+          >
+            <button sgButton variant="secondary" type="button" (click)="retry()">
+              {{ t('common.retry') }}
+            </button>
+          </sg-state-panel>
+        } @else {
+          <button
+            sgButton
+            type="button"
+            class="w-full border border-secondary/60 font-headline! text-body-md! tracking-[0.2em]! shadow-glow-blood"
+            [disabled]="state() === 'redirecting'"
+            (click)="enter()"
+          >
+            <span class="text-secondary" aria-hidden="true">Λ</span>
+            <span>{{ t('auth.login.submit') }}</span>
+            <span class="text-secondary" aria-hidden="true">Λ</span>
+          </button>
+        }
+      </div>
+    </div>
+
+    <p
+      class="mt-16 max-w-md text-center font-headline text-body-lg text-on-surface-variant italic opacity-60 [font-variant-ligatures:none]"
+    >
+      {{ t('auth.login.quote') }}
+    </p>
+    <div class="mt-6 flex items-center gap-4" aria-hidden="true">
+      <span class="h-px w-12 bg-outline-variant"></span>
+      <sg-icon name="shield" [filled]="true" [size]="14" class="text-primary" />
+      <span class="h-px w-12 bg-outline-variant"></span>
+    </div>
+  </div>
+</main>

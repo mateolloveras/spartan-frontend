@@ -1,14 +1,13 @@
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { TranslocoTestingModule } from '@jsverse/transloco';
-import { of } from 'rxjs';
 import es from '../../../../public/i18n/es.json';
 import { UserRole } from '../../core/auth/session.model';
-import { SessionProvider } from '../../core/auth/session.provider';
+import { provideStubSession } from '../../shared/testing/stub-session.provider';
 import { NotFoundPage } from './not-found.page';
 
 describe('NotFoundPage', () => {
-  async function setup(roles: UserRole[]) {
+  async function setup(roles: UserRole[] | null) {
     TestBed.configureTestingModule({
       imports: [
         TranslocoTestingModule.forRoot({
@@ -17,10 +16,7 @@ describe('NotFoundPage', () => {
           preloadLangs: true,
         }),
       ],
-      providers: [
-        provideRouter([]),
-        { provide: SessionProvider, useValue: { session$: of({ name: 'Gorgo', roles }) } },
-      ],
+      providers: [provideRouter([]), provideStubSession(roles && { name: 'Gorgo', roles })],
     });
     const fixture = TestBed.createComponent(NotFoundPage);
     await fixture.whenStable();
@@ -35,7 +31,8 @@ describe('NotFoundPage', () => {
     expect(root.querySelector('a')?.textContent?.trim()).toBe('Volver al inicio');
   });
 
-  it.each<[UserRole[], string]>([
+  it.each<[UserRole[] | null, string]>([
+    [null, '/'],
     [['admin'], '/admin/dashboard'],
     [['employee'], '/employee/dashboard'],
     [['client'], '/client/dashboard'],

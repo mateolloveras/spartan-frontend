@@ -1,5 +1,20 @@
 {
-  "common": { "retry": "Reintentar" },
+  "common": { "retry": "Reintentar", "logout": "Salir" },
+  "auth": {
+    "login": {
+      "motto": "Vení a tomarlas",
+      "title": "Portal de Guerra • Acceso a la Falange",
+      "subtitle": "Solo los dignos cruzarán",
+      "submit": "Entrar a la Falange",
+      "quote": "\"Aquí nos quedamos y aquí luchamos. Hasta el último hombre, hasta el último aliento.\"",
+      "unavailableTitle": "No pudimos conectar con el portal",
+      "unavailableDescription": "El servicio de ingreso no responde. Intentá de nuevo en unos minutos."
+    },
+    "noAccess": {
+      "title": "Sin acceso",
+      "description": "Tu cuenta no tiene un rol asignado. Pedile a un administrador que te asigne uno."
+    }
+  },
   "errors": {
     "validation": "Revisá los datos ingresados e intentá de nuevo.",
     "unauthorized": "Tu sesión expiró o todavía no iniciaste sesión. Ingresá de nuevo.",

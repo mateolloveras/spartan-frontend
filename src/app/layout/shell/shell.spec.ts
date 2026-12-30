@@ -1,24 +1,16 @@
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { TranslocoTestingModule } from '@jsverse/transloco';
-import { BehaviorSubject } from 'rxjs';
 import es from '../../../../public/i18n/es.json';
-import { Session, UserRole } from '../../core/auth/session.model';
-import { SessionProvider } from '../../core/auth/session.provider';
+import { UserRole } from '../../core/auth/session.model';
+import {
+  StubSessionProvider,
+  provideStubSession,
+} from '../../shared/testing/stub-session.provider';
 import { Shell } from './shell';
-
-class StubSession extends SessionProvider {
-  readonly session$: BehaviorSubject<Session>;
-
-  constructor(session: Session) {
-    super();
-    this.session$ = new BehaviorSubject(session);
-  }
-}
 
 describe('Shell', () => {
   async function setup(...roles: UserRole[]) {
-    const stub = new StubSession({ name: 'Leónidas I', roles });
     TestBed.configureTestingModule({
       imports: [
         TranslocoTestingModule.forRoot({
@@ -27,8 +19,9 @@ describe('Shell', () => {
           preloadLangs: true,
         }),
       ],
-      providers: [provideRouter([]), { provide: SessionProvider, useValue: stub }],
+      providers: [provideRouter([]), provideStubSession({ name: 'Leónidas I', roles })],
     });
+    const stub = TestBed.inject(StubSessionProvider);
     const fixture = TestBed.createComponent(Shell);
     await fixture.whenStable();
     const root = fixture.nativeElement as HTMLElement;
@@ -85,7 +78,7 @@ describe('Shell', () => {
   it('updates the menu and the role when the session changes', async () => {
     const shell = await setup('client');
 
-    shell.stub.session$.next({ name: 'Gorgo', roles: ['employee'] });
+    shell.stub.state.next({ name: 'Gorgo', roles: ['employee'] });
     await shell.fixture.whenStable();
 
     expect(shell.labels()[0]).toBe('Mi Día');
@@ -106,6 +99,23 @@ describe('Shell', () => {
 
     expect(shell.labels()[0]).toBe('War Room');
     expect(shell.roleLabel()).toBe('Administrador');
+  });
+
+  it.each<UserRole>(['client', 'employee', 'admin'])('has a logout button for %s', async (role) => {
+    const shell = await setup(role);
+    const button = shell.root.querySelector<HTMLButtonElement>('aside button')!;
+
+    expect(button.textContent).toContain('Salir');
+    button.click();
+
+    expect(shell.stub.logouts).toBe(1);
+  });
+
+  it('puts the logout button after the client action', async () => {
+    const shell = await setup('client');
+    const controls = [...shell.root.querySelectorAll('aside [sgButton]')];
+
+    expect(controls.map((el) => el.tagName)).toEqual(['A', 'BUTTON']);
   });
 
   it('labels the navigation and has no links in the footer', async () => {

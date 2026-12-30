@@ -1,5 +1,34 @@
 # Changelog — SpartanGym Frontend
 
+## [2026-12-29] — T-007 Keycloak en el frontend: login, interceptor y guards
+
+### Agregado
+- Inicio de sesión con Keycloak desde `/auth/login`: el botón "Entrar a la Falange" lleva al formulario de Keycloak. La aplicación no pide credenciales.
+- Al volver del inicio de sesión, el usuario llega a la pantalla que había pedido (ruta, filtros y fragmento incluidos).
+- Cierre de sesión con el botón "Salir" de la barra lateral (en Cliente, debajo de "Registrar entrenamiento") y en la página de sin acceso. Cierra también la sesión en Keycloak.
+- Rutas protegidas por rol: cada área (`/admin`, `/employee`, `/client`) solo se abre con el rol correspondiente. Si la sesión no tiene ese rol, se lleva al inicio del rol principal.
+- Página "Sin acceso" para usuarios autenticados que no tienen ningún rol de la aplicación.
+- Estado de error en el login cuando Keycloak no responde, con botón "Reintentar". La aplicación nunca queda en pantalla en blanco.
+- Al recargar, la sesión y la pantalla actual se conservan.
+- Si la sesión vence o se pierde con la aplicación abierta, se vuelve al login conservando la pantalla actual.
+
+### Cambiado
+- La sesión del shell (nombre y roles) sale del token de Keycloak. Con varios roles, el menú y el inicio siguen la prioridad admin, employee y cliente; se puede entrar por URL a las áreas de los demás roles que la sesión tenga.
+- La ruta raíz y las rutas desconocidas sin sesión llevan al login. Con sesión, la ruta desconocida muestra "Página no encontrada".
+- La pantalla de login conserva el diseño de referencia, sin campos de usuario y contraseña, sin acceso por Google ni registro. Sus recursos se sirven desde la propia aplicación.
+- Las llamadas a la API llevan el token de acceso. Si una llamada devuelve 401, se vuelve a iniciar sesión una sola vez por minuto. Un 403 se muestra como "No tenés permisos para ver esto." sin cerrar la sesión.
+
+### Eliminado
+- La sesión falsa en memoria (`fakeSession`, `InMemorySessionProvider` y `provideFakeSession`).
+
+### Notas para el equipo
+- Los guards son solo una ayuda de navegación: la autoridad sigue siendo el backend.
+- El token de acceso se guarda en `localStorage` con la clave `spartan_token`. No se guardan el refresh token ni el ID token.
+- La sesión se renueva solo cuando la aplicación llama a la API. Sin llamadas, Keycloak puede cerrarla por inactividad.
+- Un cierre de sesión hecho en otra pestaña se detecta en la siguiente llamada a la API o al recargar.
+- Configuración: `environment.keycloak` (URL, realm y client). Desarrollo y producción apuntan a `http://localhost:8080` hasta que se defina el despliegue.
+- Solo escritorio.
+
 ## [2026-12-29] — T-005 Shell de la aplicación con menú por rol
 
 ### Agregado

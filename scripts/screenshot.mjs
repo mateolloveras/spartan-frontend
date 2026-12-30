@@ -8,6 +8,8 @@ import { dirname } from 'node:path';
 import { chromium } from 'playwright';
 
 const BASE = 'http://localhost:4200';
+// La app consulta Keycloak al arrancar y la API si hay sesión
+const ALLOWED = [BASE, 'http://localhost:8080', 'http://localhost:5000'];
 const [route = '/', out = '.verify/current.png', width = '1440', height = '900', selector, action] =
   process.argv.slice(2);
 
@@ -26,7 +28,7 @@ try {
   page.on('pageerror', (error) => problems.push(`pageerror: ${error.message}`));
   page.on('request', (request) => {
     const url = new URL(request.url());
-    if (url.protocol !== 'data:' && url.protocol !== 'blob:' && url.origin !== BASE) {
+    if (url.protocol !== 'data:' && url.protocol !== 'blob:' && !ALLOWED.includes(url.origin)) {
       problems.push(`petición externa: ${url.href}`);
     }
   });

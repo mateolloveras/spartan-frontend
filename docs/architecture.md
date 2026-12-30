@@ -16,22 +16,26 @@
 ```
 src/app/
 ├── core/        Modelos y contratos. Sin imports de @angular/* ni de @jsverse/*.
-│   ├── auth/    SessionProvider (abstracta), Session, UserRole, primaryRole
+│   ├── auth/    SessionProvider (abstracta), Session, UserRole, primaryRole, safeReturnUrl
 │   ├── errors/  AppError, AppErrorKind
 │   └── shared/  Page<T>
 ├── data/        Única capa con HTTP y snake_case. Implementa los contratos de core/.
 │   ├── api-config.ts       API_BASE_URL (InjectionToken)
 │   ├── data.providers.ts   provideDataLayer(fakeModules)
-│   ├── auth/               InMemorySessionProvider, provideFakeSession (sesión falsa hasta T-007)
+│   ├── auth/               Sesión contra Keycloak (T-007): KeycloakSessionProvider, interceptor, guards de datos (ver docs/modules/auth.md)
 │   └── shared/
 │       ├── http-error.ts        toAppError, mapHttpError
 │       └── provide-repository.ts provideRepository(token, {http, fake}, useFake)
 ├── features/    Pantallas por módulo (store con signals, páginas).
+│   ├── auth/
+│   │   ├── login/      LoginPage: entrada a Keycloak y estado de error (T-007)
+│   │   └── no-access/  NoAccessPage: autenticado sin roles de la aplicación (T-007)
 │   ├── coming-soon/  ComingSoonPage: placeholder "Próximamente" de cada sección (T-005)
 │   └── not-found/    NotFoundPage: "Página no encontrada", fuera del shell (T-005)
 ├── shared/      Código transversal de UI y soporte.
 │   ├── i18n/       provideAppI18n(), TranslocoHttpLoader
-│   ├── navigation/ homeUrl(role): pantalla de inicio de cada rol (T-005)
+│   ├── navigation/ homeUrl(role) (T-005); session.guards.ts: authGuard, roleGuard, loginGuard, noAccessGuard, notFoundGuard, homeRedirect; session-loss.redirect.ts (T-007)
+│   ├── testing/    StubSessionProvider para specs (T-007)
 │   └── ui/         Primitivas Sg* (T-004)
 ├── layout/      Shell de la aplicación (T-005).
 │   ├── shell/      Shell: contenedor que lee la sesión y arma la navegación
@@ -104,7 +108,8 @@ provideRepository(BookingRepository, { http: HttpBookingRepository, fake: InMemo
 
 ### 3.4 HTTP
 
-- `app.config.ts` registra `provideHttpClient()` **sin interceptores**. T-007 agrega el interceptor de autenticación, que debe adjuntar el token solo a URLs que empiecen con `API_BASE_URL` (el loader de Transloco también usa `HttpClient` para `/i18n/*.json`).
+- `app.config.ts` registra `provideHttpClient(withInterceptors([authInterceptor]))`. El interceptor (`data/auth/auth.interceptor.ts`, T-007) adjunta `Authorization: Bearer` solo a `API_BASE_URL` y a `API_BASE_URL/...`. El loader de Transloco (`/i18n/*.json`) y Keycloak no reciben el token.
+- Un 401 de la API dispara la reautenticación (una por minuto); un 403 no toca la sesión. Detalle en `docs/modules/auth.md`.
 - El formato de JSON es snake_case en el wire; la conversión a camelCase y a los modelos de `core/` ocurre en `data/`.
 
 ## 4. i18n con Transloco
@@ -130,13 +135,13 @@ provideRepository(BookingRepository, { http: HttpBookingRepository, fake: InMemo
 
 ## 6. Entornos y reemplazo por configuración
 
-| Archivo | `apiUrl` | `fakeModules` | `fakeSession` |
+| Archivo | `apiUrl` | `fakeModules` | `keycloak` |
 |---|---|---|---|
-| `src/environments/environment.ts` (dev, por defecto) | `http://localhost:5000/api` | `[]` | `{ name: 'Leónidas I', roles: ['client'] }` |
-| `src/environments/environment.prod.ts` | `/api` | `[]` | `{ name: 'Leónidas I', roles: ['client'] }` |
+| `src/environments/environment.ts` (dev, por defecto) | `http://localhost:5000/api` | `[]` | `{ url: 'http://localhost:8080', realm: 'spartan-gym', clientId: 'spartan-gym-web' }` |
+| `src/environments/environment.prod.ts` | `/api` | `[]` | Mismos valores hasta que se defina el despliegue |
 
 - Tipo común: `src/environments/environment.model.ts` (`interface Environment`). Ambos archivos lo tipan explícitamente.
-- `fakeSession` (T-005) es la sesión falsa que usa el shell. Para probar otro rol se cambia `roles` (puede ir vacío o con varios). T-007 la reemplaza por la sesión de Keycloak.
+- `keycloak` (T-007) no tiene secretos: el client `spartan-gym-web` es público (PKCE S256). `fakeSession` se eliminó en T-007.
 - `angular.json`, configuración `production`: `fileReplacements` reemplaza `environment.ts` por `environment.prod.ts`. La configuración `development` no reemplaza.
 - No hay `production` ni `googleClientId` en el entorno: el modo productivo se decide con `isDevMode()`.
 - Verificado: el bundle de producción contiene `"/api"` y no contiene `localhost:5000`.
@@ -168,8 +173,7 @@ provideRepository(BookingRepository, { http: HttpBookingRepository, fake: InMemo
 - **`@Injectable` vs `@Service`**: T-003 usa `@Injectable` en `data/` y `shared/`. Pendiente definir la convención del equipo (Q1 del plan).
 - **`eslint.configs.recommended` omitido**: el plan lo incluía, pero `@eslint/js` no está instalado como dependencia (con ESLint 10 es transitiva y no se declara). `tseslint.configs.recommended` ya incluye el override de reglas de ESLint, así que se pierden pocas reglas core de JS (p. ej. `no-debugger`, `no-dupe-keys`), casi todas cubiertas por el compilador. Si el humano quiere esas reglas: `npm i -D @eslint/js` y agregarlo a `extends`. Decisión opcional del humano.
 - **Deriva en la skill `create-api-repository`**: el ejemplo usa `apiUrl` sin `/api`. El valor real es `http://localhost:5000/api`, y la convención es `apiUrl` sin barra final. Corrección pendiente en la skill (la hace un humano).
-- **Interceptor de T-007**: debe filtrar por `API_BASE_URL` (ver 3.4).
-- **Ruta desconocida**: resuelta en T-005. Cae en `**` y muestra "Página no encontrada". El login y los guards siguen pendientes de T-007; hasta entonces `/auth/login` también cae ahí.
+- **Ruta desconocida**: sin sesión lleva a `/auth/login` (sin URL de retorno); con sesión muestra "Página no encontrada" (T-005 y T-007).
 - **Sin pantallas**: T-003 no implementa pantallas; el diseño de referencia (`spartan-design/`) se usa desde T-004.
 
 ## 10. Estilos, primitivas `Sg*` y kit de desarrollo (T-004)
@@ -207,7 +211,7 @@ provideRepository(BookingRepository, { http: HttpBookingRepository, fake: InMemo
 - Resultado: el build de producción no contiene `ui-kit`, `UiKit` ni `uikit`, y `dist/.../i18n/` solo tiene `es.json`. El build de desarrollo sí incluye la página.
 - Textos de la página: claves `uikit.*` en `public/i18n/uikit/es.json`, cargadas con `provideTranslocoScope('uikit')` en las rutas de la página. Esa carpeta queda fuera del build de producción.
 - Cómo se verifica: `npm run build` (producción) y un grep de `ui-kit|UiKit|uikit` sobre `dist/`. Ver `docs/modules/ui-kit.md`.
-- La página no tiene guards: solo existe en desarrollo. Cuando T-007 agregue Keycloak, revisar si la ruta necesita algo más.
+- La página no tiene guards: solo existe en desarrollo y se abre sin sesión.
 
 ### 10.5 Verificación visual (Playwright)
 
@@ -225,8 +229,9 @@ provideRepository(BookingRepository, { http: HttpBookingRepository, fake: InMemo
 
 - `core/auth/session.model.ts`: `UserRole = 'client' | 'employee' | 'admin'` (los mismos valores que `spartan-backend/docs/contracts/auth.md`), `Session { name, roles[] }` y `primaryRole(roles)`. Con varios roles manda la prioridad `admin > employee > client`; sin roles devuelve `null`.
 - `core/auth/session.provider.ts`: `SessionProvider` es clase abstracta (sin Angular) con `session$: Observable<Session>`. Emite el valor vigente de forma síncrona al suscribirse.
-- `data/auth/in-memory-session.provider.ts`: implementación en memoria (`of(session)`), registrada por `provideFakeSession(environment.fakeSession)` en `app.config.ts`. `data/auth` no importa `environment`: el valor entra por configuración, como `API_BASE_URL`.
-- En T-007, `SessionProvider` pasa a leer la sesión de Keycloak. `layout/` y `features/` no cambian.
+- `data/auth/keycloak-session.provider.ts`: `KeycloakSessionProvider`, registrado por `provideKeycloakAuth(environment.keycloak)` en `app.config.ts`. Es la única implementación de `SessionProvider`. Solo `data/auth/` importa `keycloak-js`.
+- La sesión nunca se lee del almacenamiento: `spartan_token` se guarda y se borra, pero el estado vive en memoria y sale del token de Keycloak. `layout/` y `features/` no cambiaron.
+- Detalle completo (flujo, guards, 401/403, logout, configuración y verificación): `docs/modules/auth.md`.
 
 ### 11.2 Capa de presentación del shell
 
@@ -237,10 +242,11 @@ provideRepository(BookingRepository, { http: HttpBookingRepository, fake: InMemo
 ### 11.3 Rutas
 
 - `app.routes.ts` declara el shell (`loadComponent`) con tres áreas (`admin`, `employee`, `client`). Cada área redirige su ruta vacía a `dashboard`. Las 14 rutas usan `loadComponent` a `ComingSoonPage` y pasan la clave de sección por `data.titleKey`.
-- `''` redirige a `homeUrl(primaryRole(roles))`. Sin roles redirige a `/not-found`.
-- `**` carga `NotFoundPage` fuera del shell.
+- `''` redirige a `homeRedirect`: sin sesión, `/auth/login`; con sesión, `homeUrl(primaryRole(roles))`, o `/auth/no-access` sin roles.
+- Cada área tiene `roleGuard(rol)`. Sin sesión va a `/auth/login` con `returnUrl`; sin roles, a `/auth/no-access`; con otro rol, al inicio de su rol principal.
+- `auth/login` (`loginGuard`) y `auth/no-access` (`noAccessGuard`) quedan fuera del shell. `**` usa `notFoundGuard` y carga `NotFoundPage`.
 - `withComponentInputBinding()` está activo en `provideRouter`, así que `ComingSoonPage` recibe `titleKey` como input.
-- Las rutas están escritas una por una (no se generan desde `NAVIGATION`). Cada ticket reemplaza solo su línea. T-007 agrega guards por área.
+- Las rutas están escritas una por una (no se generan desde `NAVIGATION`). Cada ticket reemplaza solo su línea. Los guards por área están desde T-007.
 
 ### 11.4 Reglas que aplican
 
